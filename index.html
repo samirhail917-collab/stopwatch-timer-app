@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stopwatch Timer App</title>
+<style>body{font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#f8fafc;margin:0;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}main{text-align:center;max-width:560px;width:100%}h1{margin-top:0}#time{font-size:clamp(3rem,12vw,5.5rem);font-variant-numeric:tabular-nums;font-weight:800;margin:28px 0;letter-spacing:.02em}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{padding:13px 22px;border:0;border-radius:999px;font-size:1rem;font-weight:750;cursor:pointer;background:#1e293b;color:#fff}#toggle{background:#22c55e;color:#052e16;min-width:130px}#laps{text-align:left;margin:26px auto 0;max-width:360px;line-height:1.8;color:#cbd5e1}</style></head>
+<body><main>
+<h1>⏱️ Stopwatch Timer</h1><p>Time study sessions, workouts, cooking and laps — to the hundredth of a second.</p>
+<div id="time" aria-live="off">00:00.00</div>
+<div class="row"><button id="toggle" type="button">Start</button><button id="lap" type="button">Lap</button><button id="reset" type="button">Reset</button></div>
+<ol id="laps"></ol>
+</main><script>
+let startAt=0,elapsed=0,timer=null,lapCount=0,lastLap=0;
+const display=document.getElementById('time'),toggle=document.getElementById('toggle'),laps=document.getElementById('laps');
+const fmt=ms=>{const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000),c=Math.floor(ms%1000/10);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0');};
+const now=()=>elapsed+(timer?Date.now()-startAt:0);
+function render(){display.textContent=fmt(now());}
+toggle.addEventListener('click',()=>{if(timer){elapsed=now();clearInterval(timer);timer=null;toggle.textContent='Resume';}else{startAt=Date.now();timer=setInterval(render,31);toggle.textContent='Pause';}});
+document.getElementById('lap').addEventListener('click',()=>{const t=now();if(!t)return;lapCount++;const li=document.createElement('li');li.textContent='Lap '+lapCount+': '+fmt(t-lastLap)+'  (total '+fmt(t)+')';laps.prepend(li);lastLap=t;});
+document.getElementById('reset').addEventListener('click',()=>{clearInterval(timer);timer=null;elapsed=0;lapCount=0;lastLap=0;laps.innerHTML='';toggle.textContent='Start';render();});
+render();
+</script></body></html>
